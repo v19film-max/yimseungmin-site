@@ -29,10 +29,11 @@ window.drawnGlass = ({ veil, bead, track, reel, viewer, letters }) => {
     const k = Math.max(r.width / w, r.height / h), sw = r.width / k, sh = r.height / k;
     g.drawImage(m, (w - sw) / 2, (h - sh) / 2, sw, sh, r.left, r.top, r.width, r.height);
   }
-  function shade(g, r) {
-    const h = parseFloat(getComputedStyle(viewer.parentNode, '::after').height) || 150, f = g.createLinearGradient(0, r.bottom - h, 0, r.bottom);
+  const dock = viewer.parentNode.querySelector('.dock');
+  function shade(g) {
+    const r = dock.getBoundingClientRect(), f = g.createLinearGradient(0, r.top, 0, r.bottom);
     f.addColorStop(0, 'rgba(8,8,9,0)'); f.addColorStop(1, 'rgba(8,8,9,.66)');
-    g.fillStyle = f; g.fillRect(r.left, r.bottom - h, r.width, h);
+    g.fillStyle = f; g.fillRect(r.left, r.top, r.width, r.height);
   }
   function bars(g) {
     for (const b of track.querySelectorAll('.part')) {

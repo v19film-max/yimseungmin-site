@@ -36,13 +36,15 @@ img,video{display:block}
 @media(hover:hover){.bar nav a:hover,.toggle:hover,.close:hover,.ways a:hover{background-size:100% 1px}}
 
 /* 첫 화면: 이름과 재생선 */
-.stage{height:100svh;min-height:520px;display:flex;flex-direction:column;padding-top:84px}
+.stage{padding-top:84px}
 .name{margin:0 var(--pad);font-family:"Anybody",sans-serif;font-weight:700;line-height:.72;user-select:none;-webkit-user-select:none;padding:.04em 0 .17em;font-size:14vw;cursor:ew-resize}
 .name .row{display:flex;justify-content:space-between;white-space:nowrap}
 .name .row+.row{margin-top:.13em}
 .name i{font-style:normal;display:block}
-.reel{position:relative;flex:1;min-height:0;animation:open .9s var(--ease) both}
-.reel::after{content:"";position:absolute;inset:auto 0 0;height:150px;background:linear-gradient(transparent,rgba(8,8,9,.66));pointer-events:none}
+/* 쇼릴은 늘 16:9 그대로라 잘리지 않는다. 조작부는 영상이 화면보다 길어도 화면 아래에 붙어 있다 */
+.reel{position:relative;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:flex-end;animation:open .9s var(--ease) both}
+.dock{position:sticky;bottom:0;z-index:1;height:150px;background:linear-gradient(transparent,rgba(8,8,9,.66));pointer-events:none}
+.reel-side{pointer-events:auto}
 .viewer{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:var(--surface)}
 .viewer>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .viewer:focus-visible{outline-offset:-6px}
@@ -126,8 +128,6 @@ footer{padding:28px var(--pad);font-size:13px;color:var(--sub)}
 .credits b{color:var(--fg);font-weight:700}
 
 @media(max-width:999px){.work{grid-template-columns:1fr 1fr}.player-in{grid-template-columns:1fr}.screen{top:84px;z-index:1}}
-/* 세로로 긴 화면: 쇼릴은 가로 비율 그대로 */
-@media(max-aspect-ratio:1/1){.stage{height:auto;min-height:0}.reel{flex:none;aspect-ratio:16/9}}
 @media(max-width:760px){
   html{scroll-padding-top:64px}
   .bar,.player-top{height:64px}
@@ -137,7 +137,7 @@ footer{padding:28px var(--pad);font-size:13px;color:var(--sub)}
   .now{right:var(--pad);bottom:41px;gap:10px}
   .reel-side{left:calc(var(--pad) - 14px);bottom:3px}
   .track{flex:1;width:auto}
-  .reel::after{height:110px}
+  .dock{height:110px}
   .about{grid-template-columns:1fr}
   .ways{grid-template-columns:1fr;gap:26px}
   .screen{top:64px}
