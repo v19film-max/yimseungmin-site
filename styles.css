@@ -53,12 +53,17 @@ img,video{display:block}
 .now-artist:empty{display:none}
 .now b{overflow:hidden;text-overflow:ellipsis}
 .reel-side{right:var(--pad);display:flex;align-items:center;gap:14px;bottom:20px}
-.track{position:relative;display:flex;gap:6px;width:264px;height:40px;padding:0 14px}
+.track{position:relative;display:flex;gap:6px;width:264px;height:40px;padding:0 14px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .track-glass{position:absolute;left:0;top:50%;width:36px;height:18px;margin:-9px 0 0 -18px;border-radius:9px;pointer-events:none;z-index:1;opacity:0;scale:.7 .25;translate:var(--x,0) 0;transition:opacity .2s var(--ease),scale .45s cubic-bezier(.3,1.5,.5,1),translate .32s var(--ease);background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.04));backdrop-filter:blur(3px) saturate(1.5) brightness(1.2);-webkit-backdrop-filter:blur(3px) saturate(1.5) brightness(1.2);box-shadow:inset 0 0 6px rgba(255,255,255,.18),0 3px 10px rgba(0,0,0,.35)}
 .track-glass.on{opacity:1;scale:1}
 .track-glass.jump{transition:opacity .2s var(--ease),scale .45s cubic-bezier(.3,1.5,.5,1)}
 .track-glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.15) 34%,rgba(255,255,255,.1) 64%,rgba(255,255,255,.75));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .bent .track-glass{backdrop-filter:url(#bend-track) saturate(1.4) brightness(1.15)}
+/* 직접 그리는 유리(glass.js) */
+.veil canvas,.track-glass canvas{display:block;width:100%;height:100%;border-radius:inherit}
+.drawn .veil i:nth-child(1){-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
+.drawn .track-glass{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.track-glass.on.held{scale:1.35}
 .part{position:relative;flex:1;height:100%}
 .part::before,.part i{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:rgba(255,255,255,.34);transition:height .2s var(--ease),margin .2s var(--ease),background .2s}
 .part i{background:#fff;transform:scaleX(0);transform-origin:0 50%}
@@ -121,15 +126,19 @@ footer{padding:28px var(--pad);font-size:13px;color:var(--sub)}
 .credits b{color:var(--fg);font-weight:700}
 
 @media(max-width:999px){.work{grid-template-columns:1fr 1fr}.player-in{grid-template-columns:1fr}.screen{top:84px;z-index:1}}
+/* 세로로 긴 화면: 쇼릴은 가로 비율 그대로 */
+@media(max-aspect-ratio:1/1){.stage{height:auto;min-height:0}.reel{flex:none;aspect-ratio:16/9}}
 @media(max-width:760px){
   html{scroll-padding-top:64px}
   .bar,.player-top{height:64px}
   .brand-role{font-size:13px}.brand-name{font-size:13px;font-variation-settings:"wdth" 105,"wght" 700}
   .bar nav{gap:15px}.bar nav a{font-size:13px;letter-spacing:0}
   .stage{padding-top:64px}
-  .now{right:var(--pad);bottom:72px;gap:10px}.now-artist{display:none}
-  .reel-side{right:auto;left:calc(var(--pad) - 14px);bottom:16px}
-    .about{grid-template-columns:1fr}
+  .now{right:var(--pad);bottom:41px;gap:10px}
+  .reel-side{left:calc(var(--pad) - 14px);bottom:3px}
+  .track{flex:1;width:auto}
+  .reel::after{height:110px}
+  .about{grid-template-columns:1fr}
   .ways{grid-template-columns:1fr;gap:26px}
   .screen{top:64px}
 }

@@ -51,7 +51,7 @@
       const solve = peak => (room - fixed - letters.reduce((s, l, i) => s + l.b * peak * g[i], 0)) / perW;
       let peak = 96, base = solve(peak);
       if (base < 50) { const b0 = solve(0); peak *= (b0 - 50) / (b0 - base); base = 50; }
-      letters.forEach((l, i) => l.space || setW(l.el, clamp(base + peak * g[i], 50, 150)));
+      letters.forEach((l, i) => { if (!l.space) setW(l.el, l.w = clamp(base + peak * g[i], 50, 150)); });
     });
   }
 
@@ -94,6 +94,10 @@
     if (playing && visible && !player.open) reel.play().catch(() => {}); else reel.pause();
   }
 
+  /* 크롬 계열은 브라우저 필터로, 나머지(아이폰, 사파리)는 glass.js가 직접 그려서 같은 유리를 만든다 */
+  const bends = /Chrome\//.test(navigator.userAgent);
+  const paintGlass = !bends && window.drawnGlass({ veil: $('.veil'), bead: $('.track-glass'), track, reel, viewer, letters: () => rows.flatMap(r => r.letters) });
+
   let last = 0;
   function tick(t) {
     const dt = Math.min(50, t - last); last = t;
@@ -103,6 +107,7 @@
       const to = over >= 0 ? over : at, d = to - shown;
       if (Math.abs(d) > .0004) { shown = calm ? to : shown + d * (1 - Math.exp(-dt / 130)); drawName(); }
     }
+    paintGlass && paintGlass();
     requestAnimationFrame(tick);
   }
   nameEl.addEventListener('pointermove', e => {
@@ -112,13 +117,34 @@
   ['pointerleave', 'pointercancel'].forEach(t => nameEl.addEventListener(t, () => { over = -1; }));
   /* 재생바: 커서를 올린 칸만 유리가 되고, 옆 칸으로 가면 유리도 미끄러진다 */
   const bead = $('.track-glass');
-  parts.forEach(b => b.addEventListener('pointerenter', e => {
-    if (e.pointerType !== 'mouse') return;
+  function hold(b) {
     bead.classList.toggle('jump', !bead.classList.contains('on'));
     bead.style.setProperty('--x', `${b.offsetLeft + b.offsetWidth / 2}px`);
     bead.offsetWidth; bead.classList.add('on');
-  }));
-  track.addEventListener('pointerleave', () => bead.classList.remove('on'));
+  }
+  parts.forEach(b => b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold(b); }));
+  track.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') bead.classList.remove('on'); });
+  /* 손가락: 누르면 그 칸이 유리가 되고, 좌우로 끌다 놓은 칸부터 재생한다 */
+  let from = -1, at = -1, fade;
+  const under = x => parts.reduce((n, b, i) => {
+    const r = b.getBoundingClientRect(), d = Math.abs(x - r.left - r.width / 2);
+    return d < n.d ? { i, d } : n;
+  }, { i: 0, d: 1e9 }).i;
+  track.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    clearTimeout(fade); from = at = under(e.clientX); bead.classList.add('held'); hold(parts[at]);
+  });
+  track.addEventListener('pointermove', e => {
+    if (from < 0 || e.pointerType === 'mouse') return;
+    const i = under(e.clientX); if (i !== at) { at = i; hold(parts[i]); }
+  });
+  const release = e => {
+    if (from < 0) return;
+    if (e.type === 'pointerup' && at !== from) { if (!calm) playing = true; label(); jump(at); }
+    from = -1; bead.classList.remove('held');
+    fade = setTimeout(() => bead.classList.remove('on'), 420);
+  };
+  track.addEventListener('pointerup', release); track.addEventListener('pointercancel', release);
   viewer.addEventListener('keydown', e => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!step) return;
@@ -235,7 +261,7 @@
   addEventListener('scroll', scrolled, { passive: true }); scrolled();
 
   let lastWidth = 0;
-  const relayout = () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; layoutName(); if (window.chrome) glass(); } };
+  const relayout = () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; layoutName(); if (bends) glass(); } };
   addEventListener('resize', relayout);
   relayout(); paint(); runReel();
   document.fonts.load('700 100px "Anybody"', 'YIMSEUNG').then(layoutName);
