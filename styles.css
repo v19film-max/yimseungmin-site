@@ -44,8 +44,7 @@ img,video{display:block}
 .reel{position:relative;flex:1;min-height:0;animation:open .9s var(--ease) both}
 .reel::after{content:"";position:absolute;inset:auto 0 0;height:150px;background:linear-gradient(transparent,rgba(8,8,9,.66));pointer-events:none}
 .viewer{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:var(--surface)}
-.viewer>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
-.viewer>.on{visibility:visible}
+.viewer>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .viewer:focus-visible{outline-offset:-6px}
 @keyframes open{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 .now,.reel-side{position:absolute;bottom:32px;z-index:1}

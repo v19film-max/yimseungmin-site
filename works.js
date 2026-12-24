@@ -26,7 +26,7 @@ window.WORKS = [
       ["AI VFX","HYEONSEONG LEE"],
       ["Sound Mixer","JUNHYEONG JEON"]
     ] },
-  { id: "onward", title: "ONWARD", artist: "", type: "Street World Fighter: Directors’ War, Super Kids", role: "1ST AD / CREATIVE TEAM", year: "2026", youtube: "5cKGtDHWPRY",
+  { id: "onward", title: "ONWARD", artist: "", type: "Street World Fighter: Directors’ War, Super Kids", role: "1ST AD / CREATIVE TEAM", year: "2026", youtube: "5cKGtDHWPRY", clip: true,
     credits: [
       ["STREET WORLD FIGHTER : DIRECTORS’ WAR - SUPER KIDS"],
       ["Production","RIGEND CREATIVE"],

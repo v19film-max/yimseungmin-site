@@ -55,54 +55,52 @@
     });
   }
 
-  /* 쇼릴: 작품이 차례로 컷으로 넘어간다. 마우스는 컷을 바꾸지 않는다 */
-  const DWELL = 4200;
+  /* 쇼릴: 한 편의 영상. 구간표의 시작 시각은 24fps 컷 경계다. 영상을 바꾸면 이 표도 함께 고친다 */
+  const REEL = [['best-one', 0], ['the-answer', 115], ['cheer', 232], ['onward', 352], ['hui', 478], ['victor', 600], ['borderless', 761]];
+  const segs = REEL.map(([id, f], i) => ({ w: W.find(w => w.id === id), from: f / 24, to: (REEL[i + 1] || [0, 922])[1] / 24 }));
   const viewer = $('.viewer'), toggle = $('.toggle'), player = $('.player');
-  let current = -1, progress = 0, visible = true, playing = !calm;
-  const layers = W.map(w => {
-    const v = document.createElement(w.clip ? 'video' : 'img');
-    if (w.clip) { v.muted = v.loop = v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'none'; v.poster = `assets/${w.id}.jpg`; v.src = `assets/${w.id}.mp4`; }
-    else { v.src = `assets/${w.id}.jpg`; v.alt = ''; }
-    viewer.append(v);
-    return v;
-  });
-  addEventListener('load', () => { if (!calm) layers.forEach(v => { if (v.preload) v.preload = 'auto'; }); });
+  let current = -1, visible = true, playing = !calm;
+  const reel = document.createElement('video');
+  reel.muted = reel.loop = reel.playsInline = true; reel.setAttribute('muted', ''); reel.setAttribute('playsinline', '');
+  reel.preload = 'auto'; reel.poster = 'assets/reel.jpg';
+  reel.src = matchMedia('(max-width: 760px)').matches ? 'assets/reel-mobile.mp4' : 'assets/reel.mp4';
+  viewer.append(reel);
   const track = $('.track');
-  const parts = W.map((w, i) => {
+  const parts = segs.map(({ w }, i) => {
     const b = el('button', 'part'); b.type = 'button'; b.setAttribute('aria-label', `Replay ${w.title}`);
     b.append(el('i'));
-    b.addEventListener('click', () => { if (!calm) playing = true; label(); cut(i); });
+    b.addEventListener('click', () => { if (!calm) playing = true; label(); jump(i); });
     track.append(b);
     return b;
   });
-  function cut(i) {
-    const old = layers[current];
-    if (old && i !== current) { old.classList.remove('on'); old.pause && old.pause(); }
-    current = i; progress = 0;
-    layers[i].classList.add('on');
-    if (layers[i].readyState) layers[i].currentTime = 0;
-    parts.forEach((b, n) => { b.classList.toggle('on', n === i); b.firstChild.style.transform = `scaleX(${n < i ? 1 : 0})`; });
-    runClip();
-    const w = W[i];
+  function jump(i) { reel.currentTime = segs[i].from + .02; runReel(); paint(); }
+  function show(i) {
+    if (i === current) return;
+    current = i;
+    const { w } = segs[i];
     $('.now-artist').textContent = w.artist;
     $('.now-title').textContent = w.title;
     viewer.setAttribute('aria-label', `Play ${w.title}`);
   }
-  function runClip() {
-    const v = layers[current];
-    if (!v || !v.play) return;
-    if (playing && visible && !player.open) v.play().catch(() => {}); else v.pause();
+  /* 돌려주는 값: 전체 막대에서 지금 위치(0~1) */
+  function paint() {
+    const t = reel.currentTime, i = Math.max(0, segs.filter(s => t >= s.from - .001).length - 1);
+    const p = clamp((t - segs[i].from) / (segs[i].to - segs[i].from), 0, 1);
+    show(i);
+    parts.forEach((b, n) => { b.firstChild.style.transform = `scaleX(${n < i ? 1 : n > i ? 0 : p})`; });
+    return (i + p) / segs.length;
+  }
+  function runReel() {
+    if (playing && visible && !player.open) reel.play().catch(() => {}); else reel.pause();
   }
 
   let last = 0;
   function tick(t) {
     const dt = Math.min(50, t - last); last = t;
     if (visible && !player.open) {
-      if (playing) progress += dt / DWELL;
-      if (progress >= 1) cut((current + 1) % W.length);
-      parts[current].firstChild.style.transform = `scaleX(${progress})`;
+      const at = paint();
       /* 이름은 쇼릴 진행을 따라 넓어지고, 이름 위에 커서를 올리면 커서를 따라간다 */
-      const to = over >= 0 ? over : (current + progress) / W.length, d = to - shown;
+      const to = over >= 0 ? over : at, d = to - shown;
       if (Math.abs(d) > .0004) { shown = calm ? to : shown + d * (1 - Math.exp(-dt / 130)); drawName(); }
     }
     requestAnimationFrame(tick);
@@ -125,13 +123,13 @@
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!step) return;
     e.preventDefault();
-    cut((current + step + W.length) % W.length);
+    jump((current + step + segs.length) % segs.length);
   });
-  viewer.addEventListener('click', () => open(W[current]));
+  viewer.addEventListener('click', () => open(segs[current].w));
   const label = () => { toggle.textContent = playing ? 'PAUSE' : 'PLAY'; };
-  toggle.addEventListener('click', () => { playing = !playing; label(); runClip(); });
+  toggle.addEventListener('click', () => { playing = !playing; label(); runReel(); });
   label();
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; runClip(); }).observe(viewer);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; runReel(); }).observe(viewer);
 
   new IntersectionObserver(([e]) => $('.bar').classList.toggle('past', !e.isIntersecting), { rootMargin: '-84px 0px 0px 0px' }).observe(nameEl);
 
@@ -194,7 +192,7 @@
     player.showModal();
     document.documentElement.style.overflow = 'hidden';
     player.scrollTop = 0;
-    runClip();
+    runReel();
     if (location.hash !== '#' + w.id) history.pushState({ work: 1 }, '', '#' + w.id);
   }
   const fromHash = () => W.find(w => '#' + w.id === location.hash);
@@ -202,7 +200,7 @@
     document.documentElement.style.overflow = '';
     setTimeout(() => { if (!player.open) screen.textContent = ''; }, calm ? 0 : 320);
     if (fromHash()) { if (history.state && history.state.work) history.back(); else history.replaceState(null, '', location.pathname); }
-    runClip();
+    runReel();
   });
   $('.close').addEventListener('click', () => player.close());
   player.addEventListener('click', e => { if (e.target === player || e.target.className === 'player-in' || e.target.className === 'player-top') player.close(); });
@@ -239,7 +237,7 @@
   let lastWidth = 0;
   const relayout = () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; layoutName(); if (window.chrome) glass(); } };
   addEventListener('resize', relayout);
-  relayout(); cut(0);
+  relayout(); paint(); runReel();
   document.fonts.load('700 100px "Anybody"', 'YIMSEUNG').then(layoutName);
   requestAnimationFrame(t => { last = t; requestAnimationFrame(tick); });
   if (fromHash()) open(fromHash());
