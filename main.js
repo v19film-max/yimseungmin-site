@@ -56,14 +56,14 @@
   }
 
   /* 쇼릴: 한 편의 영상. 구간표의 시작 시각은 24fps 컷 경계다. 영상을 바꾸면 이 표도 함께 고친다 */
-  const REEL = [['best-one', 0], ['the-answer', 115], ['cheer', 232], ['onward', 352], ['hui', 478], ['victor', 600], ['borderless', 761]];
+  const REEL = [['cheer', 0], ['onward', 120], ['best-one', 246], ['the-answer', 361], ['hui', 478], ['victor', 600], ['borderless', 761]];
   const segs = REEL.map(([id, f], i) => ({ w: W.find(w => w.id === id), from: f / 24, to: (REEL[i + 1] || [0, 922])[1] / 24 }));
   const viewer = $('.viewer'), toggle = $('.toggle'), player = $('.player');
   let current = -1, visible = true, playing = !calm;
   const reel = document.createElement('video');
   reel.muted = reel.loop = reel.playsInline = true; reel.setAttribute('muted', ''); reel.setAttribute('playsinline', '');
-  reel.preload = 'auto'; reel.poster = 'assets/reel.jpg';
-  reel.src = matchMedia('(max-width: 760px)').matches ? 'assets/reel-mobile.mp4' : 'assets/reel.mp4';
+  reel.preload = 'auto'; reel.poster = 'assets/reel.jpg?v=2';
+  reel.src = matchMedia('(max-width: 760px)').matches ? 'assets/reel-mobile.mp4?v=2' : 'assets/reel.mp4?v=2';
   viewer.append(reel);
   const track = $('.track');
   const parts = segs.map(({ w }, i) => {

@@ -172,5 +172,9 @@ window.WORKS = [
   { id: "borderless", title: "BORDERLESS", artist: "V19 FILM", type: "Art Film", role: "DIRECTOR / EDIT", year: "2025", film: "assets/borderless-full.mp4", clip: true,
     credits: [
 
+    ] },
+  { id: "inkigayo", title: "SBS Inkigayo Stage", artist: "KEYVITUP", type: "Set Design", role: "SET DESIGN", year: "2026", youtube: "NIL4fZ_6Rtg",
+    credits: [
+      ["Scope","Stage Set Design, Technical Drawings"]
     ] }
 ];
