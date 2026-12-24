@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YIMSEUNGMIN | Visual Director</title>
+<meta name="description" content="Yim Seungmin (임승민), visual director based in Seoul.">
+<link rel="canonical" href="https://yimseungmin.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yimseungmin.com/">
+<meta property="og:title" content="YIMSEUNGMIN | Visual Director">
+<meta property="og:description" content="Visual director based in Seoul.">
+<meta property="og:image" content="https://yimseungmin.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#080809">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&text=YIMSEUNG&display=block">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#work">Skip to work</a>
+
+<div class="veil" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="bar">
+  <a class="brand" href="#top"><span class="brand-role">VISUAL DIRECTOR</span><span class="brand-name" aria-hidden="true">YIMSEUNGMIN</span></a>
+  <nav aria-label="Main"><a href="#work">WORK</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></nav>
+</header>
+
+<section class="stage" id="top">
+  <h1 class="name" aria-label="YIMSEUNGMIN"></h1>
+  <div class="reel">
+    <button class="viewer" type="button"></button>
+    <p class="now"><span class="cap">NOW PLAYING</span><span class="now-artist"></span><b class="now-title"></b></p>
+    <div class="reel-side"><div class="track"><span class="track-glass" aria-hidden="true"></span></div><button class="toggle" type="button">PAUSE</button></div>
+  </div>
+</section>
+
+<main>
+  <section class="work" id="work" aria-label="Work"></section>
+
+  <section class="about" id="about">
+    <h2 class="cap">ABOUT</h2>
+    <div>
+      <p class="lead">Visual director based in Seoul.</p>
+      <dl>
+        <div><dt>Founder and Visual Director, V19FILM</dt><dd>2021 to now</dd></div>
+        <div><dt><span class="award">Special Prize, Music Video Awards</span><small>Jecheon International Music &amp; Film Festival. Edit, LIMHYUNSIK ‘The Answer’</small></dt><dd>2025</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <h2>Contact</h2>
+    <div class="ways">
+      <p><span class="cap">EMAIL</span><a href="mailto:ceo@iddot.space">ceo@iddot.space</a></p>
+      <p><span class="cap">INSTAGRAM</span><a href="https://www.instagram.com/ymseungmn/" target="_blank" rel="noopener">@ymseungmn</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 YIMSEUNGMIN</footer>
+
+<dialog class="player" aria-labelledby="player-title">
+  <div class="player-top"><button class="close" type="button" autofocus>CLOSE</button></div>
+  <div class="player-in">
+    <div class="screen"></div>
+    <div class="info">
+      <p class="cap player-type"></p>
+      <h2 id="player-title"></h2>
+      <p class="player-artist"></p>
+      <p class="player-role"><span class="cap">ROLE</span><b></b></p>
+      <dl class="credits"></dl>
+    </div>
+  </div>
+</dialog>
+
+<script src="works.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
