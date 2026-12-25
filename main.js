@@ -56,19 +56,19 @@
   }
 
   /* 쇼릴: 한 편의 영상. 구간표의 시작 시각은 24fps 컷 경계다. 영상을 바꾸면 이 표도 함께 고친다 */
-  const REEL = [['cheer', 0], ['onward', 120], ['best-one', 246], ['the-answer', 361], ['hui', 478], ['victor', 600], ['borderless', 761]];
-  const segs = REEL.map(([id, f], i) => ({ w: W.find(w => w.id === id), from: f / 24, to: (REEL[i + 1] || [0, 922])[1] / 24 }));
+  const REEL = [['cheer', 0], ['best-one', 120], ['the-answer', 235], ['hui', 352], ['victor', 474], ['borderless', 635]];
+  const segs = REEL.map(([id, f], i) => ({ w: W.find(w => w.id === id), from: f / 24, to: (REEL[i + 1] || [0, 796])[1] / 24 }));
   const viewer = $('.viewer'), toggle = $('.toggle'), player = $('.player');
   let current = -1, visible = true, playing = !calm;
   const reel = document.createElement('video');
   reel.muted = reel.loop = reel.playsInline = true; reel.setAttribute('muted', ''); reel.setAttribute('playsinline', '');
   reel.preload = 'auto'; reel.poster = 'assets/reel.jpg?v=2';
-  reel.src = matchMedia('(max-width: 760px)').matches ? 'assets/reel-mobile.mp4?v=2' : 'assets/reel.mp4?v=2';
+  reel.src = matchMedia('(max-width: 760px)').matches ? 'assets/reel-mobile.mp4?v=3' : 'assets/reel.mp4?v=3';
   viewer.append(reel);
   const track = $('.track');
   const parts = segs.map(({ w }, i) => {
     const b = el('button', 'part'); b.type = 'button'; b.setAttribute('aria-label', `Replay ${w.title}`);
-    b.append(el('i'));
+    const rod = el('span', 'rod'); rod.append(el('i')); b.append(rod);
     b.addEventListener('click', () => { if (!calm) playing = true; label(); jump(i); });
     track.append(b);
     return b;
@@ -87,7 +87,7 @@
     const t = reel.currentTime, i = Math.max(0, segs.filter(s => t >= s.from - .001).length - 1);
     const p = clamp((t - segs[i].from) / (segs[i].to - segs[i].from), 0, 1);
     show(i);
-    parts.forEach((b, n) => { b.firstChild.style.transform = `scaleX(${n < i ? 1 : n > i ? 0 : p})`; });
+    parts.forEach((b, n) => { b.firstChild.lastChild.style.transform = `scaleX(${n < i ? 1 : n > i ? 0 : p})`; });
     return (i + p) / segs.length;
   }
   function runReel() {
@@ -96,7 +96,7 @@
 
   /* 크롬 계열은 브라우저 필터로, 나머지(아이폰, 사파리)는 glass.js가 직접 그려서 같은 유리를 만든다 */
   const bends = /Chrome\//.test(navigator.userAgent);
-  const paintGlass = !bends && window.drawnGlass({ veil: $('.veil'), bead: $('.track-glass'), track, reel, viewer, letters: () => rows.flatMap(r => r.letters) });
+  const paintGlass = !bends && window.drawnGlass({ veil: $('.veil'), track, reel, viewer, letters: () => rows.flatMap(r => r.letters) });
 
   let last = 0;
   function tick(t) {
@@ -115,15 +115,10 @@
     over = clamp((e.clientX - r.left) / r.width, 0, 1);
   });
   ['pointerleave', 'pointercancel'].forEach(t => nameEl.addEventListener(t, () => { over = -1; }));
-  /* 재생바: 커서를 올린 칸만 유리가 되고, 옆 칸으로 가면 유리도 미끄러진다 */
-  const bead = $('.track-glass');
-  function hold(b) {
-    bead.classList.toggle('jump', !bead.classList.contains('on'));
-    bead.style.setProperty('--x', `${b.offsetLeft + b.offsetWidth / 2}px`);
-    bead.offsetWidth; bead.classList.add('on');
-  }
+  /* 재생바: 커서를 올린 막대가 그 자리에서 유리가 된다 */
+  const hold = b => parts.forEach(p => p.classList.toggle('on', p === b));
   parts.forEach(b => b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold(b); }));
-  track.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') bead.classList.remove('on'); });
+  track.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hold(); });
   /* 손가락: 누르면 그 칸이 유리가 되고, 좌우로 끌다 놓은 칸부터 재생한다 */
   let from = -1, at = -1, fade;
   const under = x => parts.reduce((n, b, i) => {
@@ -132,7 +127,7 @@
   }, { i: 0, d: 1e9 }).i;
   track.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse') return;
-    clearTimeout(fade); from = at = under(e.clientX); bead.classList.add('held'); hold(parts[at]);
+    clearTimeout(fade); from = at = under(e.clientX); track.classList.add('held'); hold(parts[at]);
   });
   track.addEventListener('pointermove', e => {
     if (from < 0 || e.pointerType === 'mouse') return;
@@ -141,8 +136,8 @@
   const release = e => {
     if (from < 0) return;
     if (e.type === 'pointerup' && at !== from) { if (!calm) playing = true; label(); jump(at); }
-    from = -1; bead.classList.remove('held');
-    fade = setTimeout(() => bead.classList.remove('on'), 420);
+    from = -1; track.classList.remove('held');
+    fade = setTimeout(hold, 420);
   };
   track.addEventListener('pointerup', release); track.addEventListener('pointercancel', release);
   viewer.addEventListener('keydown', e => {
@@ -246,7 +241,7 @@
   }
   const veil = $('.veil');
   function glass() {
-    const t = $('.track-glass'), w = t.offsetWidth, h = t.offsetHeight, r = h / 2;
+    const w = parts[0].offsetWidth, h = 8, r = h / 2;
     bend('bend-track', w, w, h, h * .75, (x, y) => {
       const cx = clamp(x, r, w - r), dx = x - cx, dy = y - r, len = Math.hypot(dx, dy) || 1;
       const k = clamp((len / r - .3) / .7, 0, 1) ** 2;
